@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROPORTION LAB | מחשבון הפרופורציות</title>
+
+  <!-- Google Fonts: Heebo & Assistant -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvasBg: '#FAF8F5',
+            cardBg: '#FFFFFF',
+            charcoal: '#1E1D1B',
+            mutedText: '#6E6A64',
+            roseAccent: '#C4747E',
+            roseHover: '#B0606A',
+            roseSoft: '#FDF4F5',
+            borderSubtle: '#EAE4DC'
+          },
+          fontFamily: {
+            sans: ['Heebo', 'Assistant', 'sans-serif']
+          },
+          boxShadow: {
+            editorial: '0 10px 28px -10px rgba(30, 29, 27, 0.07)',
+            soft: '0 2px 10px -2px rgba(30, 29, 27, 0.04)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF8F5;
+      color: #1E1D1B;
+    }
+
+    body {
+      font-family: 'Heebo', 'Assistant', sans-serif;
+      background-color: #FAF8F5;
+      color: #1E1D1B;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Isolate LTR numbers, ratios, formulas and handles cleanly inside RTL layout */
+    .ltr-iso {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Remove default browser number spinners */
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+
+    /* Smooth accordion reveal */
+    .accordion-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .accordion-wrap.is-open {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Tab panel entrance */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-enter {
+      animation: fadeSlideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Sleek horizontal touch scrolling without visual scrollbar clutter */
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Ensure immediate tap responsiveness inside horizontal scrollers */
+    .preset-pill {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-canvasBg text-charcoal selection:bg-roseSoft selection:text-roseAccent">
+
+  <!-- Floating Toast Message Box (replaces browser alerts) -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300"
+  >
+    <div class="bg-charcoal text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-white/10">
+      <span class="w-2 h-2 rounded-full bg-roseAccent"></span>
+      <span id="toast-text">התוצאות הועתקו ללוח</span>
+    </div>
+  </div>
+
+  <!-- 1. STICKY EDITORIAL HEADER -->
+  <header class="sticky top-0 z-30 bg-canvasBg/90 backdrop-blur-md border-b border-borderSubtle">
+    <div class="max-w-[520px] mx-auto px-4 py-3 flex items-center justify-between">
+      <a
+        href="https://www.instagram.com/yuval.dress.code/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-charcoal hover:text-roseAccent transition-colors"
+      >
+        <span class="w-2 h-2 rounded-full bg-roseAccent shrink-0"></span>
+        <span dir="ltr" class="ltr-iso font-bold tracking-tight">@yuval.dress.code</span>
+      </a>
+
+      <span dir="ltr" class="ltr-iso text-[11px] font-bold tracking-[0.16em] text-mutedText uppercase">
+        PROPORTION LAB
+      </span>
+    </div>
+  </header>
+
+  <!-- MAIN SINGLE-COLUMN MOBILE-FIRST CONTAINER -->
+  <main class="w-full max-w-[520px] mx-auto px-4 pt-5 pb-14 flex-1">
+
+    <!-- Hero Title & Subtitle -->
+    <section class="text-center mb-5">
+      <h1 class="text-2xl sm:text-[28px] font-extrabold text-charcoal tracking-tight leading-tight mb-1.5">
+        מחשבון הפרופורציות
+      </h1>
+      <p class="text-sm sm:text-base text-mutedText leading-relaxed">
+        איך להתלבש לפי יחסי הגוף שלך ולא לפי המידה בתווית
+      </p>
+    </section>
+
+    <!-- 2. STEP 1: HORIZONTAL PRESET SELECTOR & MEASUREMENTS INPUT CARD -->
+    <section class="bg-cardBg rounded-3xl border border-borderSubtle shadow-editorial p-5 sm:p-6 mb-5">
+
+      <!-- Single-Row Horizontal Scrollable Preset Selector -->
+      <div class="mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-xs font-bold text-charcoal">
+            בחרי אפשרות מדידה או מבנה גוף:
+          </p>
+          <span class="text-[11px] text-mutedText">החליקי הצידה ←</span>
+        </div>
+
+        <div
+          id="preset-pills-wrap"
+          class="flex items-center gap-2 overflow-x-auto whitespace-nowrap no-scrollbar py-1 -mx-1 px-1"
+        >
+          <!-- First Pill on the Right (RTL): Self-Fill -->
+          <button
+            type="button"
+            data-preset="custom"
+            class="preset-pill shrink-0 py-2 px-3.5 rounded-full bg-canvasBg hover:bg-roseSoft text-charcoal border border-borderSubtle text-xs font-bold transition-all cursor-pointer"
+          >
+            מילוי עצמי
+          </button>
+
+          <!-- 5 Uniform Body-Proportion Presets -->
+          <button
+            type="button"
+            data-preset="narrowWaistLongLegs"
+            class="preset-pill shrink-0 py-2 px-3.5 rounded-full bg-charcoal text-white border border-charcoal text-xs font-semibold transition-all cursor-pointer"
+          >
+            מותן צרה ורגליים ארוכות
+          </button>
+          <button
+            type="button"
+            data-preset="broadBody"
+            class="preset-pill shrink-0 py-2 px-3.5 rounded-full bg-canvasBg hover:bg-roseSoft text-charcoal border border-borderSubtle text-xs font-semibold transition-all cursor-pointer"
+          >
+            מבנה רחב
+          </button>
+          <button
+            type="button"
+            data-preset="longTorso"
+            class="preset-pill shrink-0 py-2 px-3.5 rounded-full bg-canvasBg hover:bg-roseSoft text-charcoal border border-borderSubtle text-xs font-semibold transition-all cursor-pointer"
+          >
+            טורסו ארוך ומבנה ישר
+          </button>
+          <button
+            type="button"
+            data-preset="curvyDefined"
+            class="preset-pill shrink-0 py-2 px-3.5 rounded-full bg-canvasBg hover:bg-roseSoft text-charcoal border border-borderSubtle text-xs font-semibold transition-all cursor-pointer"
+          >
+            קימורים מלאים
+          </button>
+          <button
+            type="button"
+            data-preset="petiteBalanced"
+            class="preset-pill shrink-0 py-2 px-3.5 rounded-full bg-canvasBg hover:bg-roseSoft text-charcoal border border-borderSubtle text-xs font-semibold transition-all cursor-pointer"
+          >
+            פטיט מאוזנת
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Profile Status Bar + Subtle Clear Fields Action in Self-Fill Mode -->
+      <div class="mb-4 px-3.5 py-2.5 rounded-2xl bg-canvasBg border border-borderSubtle flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-roseAccent shrink-0"></span>
+          <span class="text-mutedText shrink-0">מצב פעיל:</span>
+          <span id="active-profile-badge" class="font-bold text-charcoal truncate">מותן צרה ורגליים ארוכות</span>
+        </div>
+
+        <button
+          type="button"
+          id="clear-fields-btn"
+          class="hidden shrink-0 py-1 px-2.5 rounded-full bg-cardBg border border-borderSubtle text-[11px] font-bold text-mutedText hover:text-roseAccent hover:border-roseAccent/40 transition-colors cursor-pointer"
+        >
+          נקה שדות
+        </button>
+      </div>
+
+      <!-- Collapsible 30-Second Measurement Guide Accordion -->
+      <div class="mb-4 rounded-2xl border border-borderSubtle bg-canvasBg/70 overflow-hidden">
+        <button
+          type="button"
+          id="measure-guide-btn"
+          aria-expanded="false"
+          class="w-full px-4 py-3 flex items-center justify-between text-right hover:bg-canvasBg transition-colors cursor-pointer"
+        >
+          <span class="text-xs sm:text-sm font-bold text-charcoal">איך מודדים נכון ב-30 שניות?</span>
+          <svg
+            id="measure-guide-chevron"
+            class="w-4 h-4 text-mutedText transition-transform duration-300 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div id="measure-guide-panel" class="accordion-wrap">
+          <div class="accordion-inner">
+            <div class="px-4 pb-4 pt-2 border-t border-borderSubtle space-y-2 text-xs text-mutedText leading-relaxed">
+              <p class="font-semibold text-charcoal">
+                הצמידי סרט מדידה רך לגוף מול מראה, בלי להדק חזק ובלי נעליים (בס״מ):
+              </p>
+              <p><strong class="text-charcoal">גובה:</strong> עמדי ישר עם הגב לקיר ומדדי מהרצפה עד קודקוד הראש.</p>
+              <p><strong class="text-charcoal">אורך רגל פנימי (<span dir="ltr" class="ltr-iso">Inseam</span>):</strong> מהנקודה הגבוהה בחלק הפנימי של הירך ישר למטה עד הרצפה.</p>
+              <p><strong class="text-charcoal">היקף מותן:</strong> סביב החלק הצר ביותר במותן (לרוב מעל הטבור, היכן שהגוף מתקפל הצידה).</p>
+              <p><strong class="text-charcoal">היקף אגן:</strong> סביב החלק הרחב ביותר באזור האגן והישבן כשהרגליים צמודות.</p>
+              <p><strong class="text-charcoal">היקף חזה / כתפיים:</strong> בקו ישר סביב החלק המלא של החזה או מסגרת הכתפיים.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Numeric Measurements Form -->
+      <form id="measurements-form" novalidate class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Height -->
+          <div class="col-span-2 sm:col-span-1">
+            <label for="field-height" class="block text-xs font-bold text-charcoal mb-1.5">
+              גובה (ס״מ)
+            </label>
+            <input
+              type="number"
+              id="field-height"
+              inputmode="decimal"
+              step="0.1"
+              dir="ltr"
+              value="164"
+              placeholder="לדוגמה: 164"
+              class="w-full h-11 px-3.5 rounded-2xl bg-canvasBg border border-borderSubtle text-charcoal text-right font-bold text-sm focus:outline-none focus:bg-cardBg focus:border-roseAccent focus:ring-2 focus:ring-roseAccent/15 transition-all"
+            />
+            <p id="err-height" class="hidden text-[11px] font-medium text-roseAccent mt-1"></p>
+          </div>
+
+          <!-- Inseam -->
+          <div class="col-span-2 sm:col-span-1">
+            <label for="field-inseam" class="block text-xs font-bold text-charcoal mb-1.5">
+              אורך רגל פנימי - <span dir="ltr" class="ltr-iso font-semibold">Inseam</span> (ס״מ)
+            </label>
+            <input
+              type="number"
+              id="field-inseam"
+              inputmode="decimal"
+              step="0.1"
+              dir="ltr"
+              value="78"
+              placeholder="לדוגמה: 78"
+              class="w-full h-11 px-3.5 rounded-2xl bg-canvasBg border border-borderSubtle text-charcoal text-right font-bold text-sm focus:outline-none focus:bg-cardBg focus:border-roseAccent focus:ring-2 focus:ring-roseAccent/15 transition-all"
+            />
+            <p id="err-inseam" class="hidden text-[11px] font-medium text-roseAccent mt-1"></p>
+          </div>
+
+          <!-- Waist -->
+          <div>
+            <label for="field-waist" class="block text-xs font-bold text-charcoal mb-1.5">
+              היקף מותן (ס״מ)
+            </label>
+            <input
+              type="number"
+              id="field-waist"
+              inputmode="decimal"
+              step="0.1"
+              dir="ltr"
+              value="58"
+              placeholder="לדוגמה: 58"
+              class="w-full h-11 px-3.5 rounded-2xl bg-canvasBg border border-borderSubtle text-charcoal text-right font-bold text-sm focus:outline-none focus:bg-cardBg focus:border-roseAccent focus:ring-2 focus:ring-roseAccent/15 transition-all"
+            />
+            <p id="err-waist" class="hidden text-[11px] font-medium text-roseAccent mt-1"></p>
+          </div>
+
+          <!-- Hips -->
+          <div>
+            <label for="field-hips" class="block text-xs font-bold text-charcoal mb-1.5">
+              היקף אגן (ס״מ)
+            </label>
+            <input
+              type="number"
+              id="field-hips"
+              inputmode="decimal"
+              step="0.1"
+              dir="ltr"
+              value="91"
+              placeholder="לדוגמה: 91"
+              class="w-full h-11 px-3.5 rounded-2xl bg-canvasBg border border-borderSubtle text-charcoal text-right font-bold text-sm focus:outline-none focus:bg-cardBg focus:border-roseAccent focus:ring-2 focus:ring-roseAccent/15 transition-all"
+            />
+            <p id="err-hips" class="hidden text-[11px] font-medium text-roseAccent mt-1"></p>
+          </div>
+
+          <!-- Shoulders / Chest -->
+          <div class="col-span-2">
+            <label for="field-bust" class="block text-xs font-bold text-charcoal mb-1.5">
+              היקף חזה / כתפיים (ס״מ)
+            </label>
+            <input
+              type="number"
+              id="field-bust"
+              inputmode="decimal"
+              step="0.1"
+              dir="ltr"
+              value="77"
+              placeholder="לדוגמה: 77"
+              class="w-full h-11 px-3.5 rounded-2xl bg-canvasBg border border-borderSubtle text-charcoal text-right font-bold text-sm focus:outline-none focus:bg-cardBg focus:border-roseAccent focus:ring-2 focus:ring-roseAccent/15 transition-all"
+            />
+            <p id="err-bust" class="hidden text-[11px] font-medium text-roseAccent mt-1"></p>
+          </div>
+        </div>
+
+        <!-- Primary CTA Button -->
+        <button
+          type="submit"
+          class="w-full py-3.5 px-5 rounded-2xl bg-charcoal hover:bg-[#32302E] active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-editorial transition-all cursor-pointer"
+        >
+          חשב פרופורציות
+        </button>
+      </form>
+    </section>
+
+    <!-- 3. STEP 2: 3-TAB RESULTS SECTION -->
+    <section id="results-wrapper" class="space-y-4">
+
+      <!-- Clean 3-Tab Segmented Navigation -->
+      <nav aria-label="תוצאות וכלים" class="bg-cardBg p-1.5 rounded-2xl border border-borderSubtle shadow-soft grid grid-cols-3 gap-1">
+        <button
+          type="button"
+          data-tab="ratios"
+          class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-charcoal text-white transition-all cursor-pointer"
+        >
+          המדדים שלי
+        </button>
+        <button
+          type="button"
+          data-tab="simulator"
+          class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold text-mutedText hover:text-charcoal transition-all cursor-pointer"
+        >
+          סימולטור גזרה
+        </button>
+        <button
+          type="button"
+          data-tab="shopping"
+          class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold text-mutedText hover:text-charcoal transition-all cursor-pointer"
+        >
+          קניות אונליין
+        </button>
+      </nav>
+
+      <!-- TAB 1: המדדים שלי (DEFAULT ACTIVE) -->
+      <div id="tab-panel-ratios" class="space-y-4 animate-enter">
+
+        <!-- Shareable Editorial Summary Card -->
+        <article class="bg-cardBg rounded-3xl border-2 border-charcoal shadow-editorial p-5 relative overflow-hidden">
+          <div class="absolute top-0 inset-x-0 h-1 bg-roseAccent"></div>
+
+          <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-borderSubtle">
+            <span dir="ltr" class="ltr-iso text-xs font-bold text-charcoal">
+              @yuval.dress.code <span class="text-roseAccent mx-1">|</span> PROPORTION LAB
+            </span>
+            <span id="summary-dims" dir="ltr" class="ltr-iso text-[11px] font-semibold text-mutedText">
+              164 cm • 58 / 91
+            </span>
+          </div>
+
+          <!-- Active Profile Tag -->
+          <div class="mb-3 flex items-center justify-between">
+            <span id="summary-profile-tag" class="inline-block px-2.5 py-1 rounded-full bg-canvasBg border border-borderSubtle text-[11px] font-bold text-charcoal">
+              מותן צרה ורגליים ארוכות
+            </span>
+          </div>
+
+          <!-- 3-Column Ratio Tiles -->
+          <div class="grid grid-cols-3 gap-2 mb-3.5">
+            <div class="bg-canvasBg rounded-2xl p-3 border border-borderSubtle text-center">
+              <span class="block text-[11px] font-semibold text-mutedText mb-0.5">מדד אורך</span>
+              <span id="sum-lbr-val" dir="ltr" class="ltr-iso text-lg font-extrabold text-charcoal">0.476</span>
+              <span id="sum-lbr-badge" class="block text-[10px] font-bold text-roseAccent mt-0.5 truncate">רגל ארוכה יחסית</span>
+            </div>
+            <div class="bg-canvasBg rounded-2xl p-3 border border-borderSubtle text-center">
+              <span class="block text-[11px] font-semibold text-mutedText mb-0.5">מדד קימור</span>
+              <span id="sum-whr-val" dir="ltr" class="ltr-iso text-lg font-extrabold text-charcoal">0.637</span>
+              <span id="sum-whr-badge" class="block text-[10px] font-bold text-roseAccent mt-0.5 truncate">פער מותן-אגן</span>
+            </div>
+            <div class="bg-canvasBg rounded-2xl p-3 border border-borderSubtle text-center">
+              <span class="block text-[11px] font-semibold text-mutedText mb-0.5">מדד איזון</span>
+              <span id="sum-bhr-val" dir="ltr" class="ltr-iso text-lg font-extrabold text-charcoal">0.846</span>
+              <span id="sum-bhr-badge" class="block text-[10px] font-bold text-roseAccent mt-0.5 truncate">תחתון דומיננטי</span>
+            </div>
+          </div>
+
+          <!-- Concise 1-Sentence Archetype Breakdown -->
+          <p id="summary-archetype" class="text-xs sm:text-sm font-semibold text-charcoal bg-roseSoft border border-roseAccent/20 rounded-2xl p-3.5 mb-3.5 leading-relaxed">
+            <!-- Populated dynamically -->
+          </p>
+
+          <!-- One-Click Copy Results Button -->
+          <button
+            type="button"
+            id="copy-results-btn"
+            class="w-full py-3 px-4 rounded-2xl bg-roseAccent hover:bg-roseHover active:scale-[0.99] text-white font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+            </svg>
+            <span id="copy-btn-label">העתק תוצאות</span>
+          </button>
+        </article>
+
+        <!-- Ratio Card 1: מדד האורך (Inseam ÷ Height) -->
+        <article class="bg-cardBg rounded-3xl border border-borderSubtle shadow-editorial p-5">
+          <div class="flex items-start justify-between gap-3 mb-2.5">
+            <div>
+              <h3 class="text-base font-extrabold text-charcoal">מדד האורך</h3>
+              <span dir="ltr" class="ltr-iso inline-block mt-1 px-2.5 py-0.5 rounded-lg bg-canvasBg border border-borderSubtle text-[11px] font-semibold text-mutedText">
+                Inseam ÷ Height
+              </span>
+            </div>
+            <span id="r1-value" dir="ltr" class="ltr-iso text-xl font-extrabold text-charcoal bg-canvasBg border border-borderSubtle px-3 py-1.5 rounded-2xl">
+              0.476
+            </span>
+          </div>
+
+          <div class="mb-3.5">
+            <span id="r1-class" class="inline-block px-3 py-1 rounded-full bg-roseSoft text-roseAccent text-xs font-bold">
+              רגל ארוכה ביחס לגובה
+            </span>
+          </div>
+
+          <!-- Visual Range Bar -->
+          <div dir="ltr" class="mb-3.5 bg-canvasBg rounded-2xl p-3 border border-borderSubtle">
+            <div class="relative pt-4 pb-1">
+              <div id="r1-marker" class="absolute top-0 -translate-x-1/2 transition-all duration-300 flex flex-col items-center" style="left: 70%;">
+                <span class="w-3 h-3 rounded-full bg-roseAccent border-2 border-white shadow"></span>
+                <span class="w-0.5 h-1.5 bg-roseAccent"></span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-gradient-to-r from-[#DDD6CF] via-[#D89BA3] to-[#C4747E]"></div>
+              <div class="flex justify-between text-[10px] font-bold text-mutedText mt-1.5">
+                <span>0.42</span>
+                <span>0.46</span>
+                <span>0.50</span>
+              </div>
+            </div>
+          </div>
+
+          <p id="r1-tip" class="text-xs sm:text-sm text-charcoal leading-relaxed">
+            <!-- Populated dynamically -->
+          </p>
+        </article>
+
+        <!-- Ratio Card 2: מדד הקימור (Waist ÷ Hips) -->
+        <article class="bg-cardBg rounded-3xl border border-borderSubtle shadow-editorial p-5">
+          <div class="flex items-start justify-between gap-3 mb-2.5">
+            <div>
+              <h3 class="text-base font-extrabold text-charcoal">מדד הקימור</h3>
+              <span dir="ltr" class="ltr-iso inline-block mt-1 px-2.5 py-0.5 rounded-lg bg-canvasBg border border-borderSubtle text-[11px] font-semibold text-mutedText">
+                Waist ÷ Hips
+              </span>
+            </div>
+            <span id="r2-value" dir="ltr" class="ltr-iso text-xl font-extrabold text-charcoal bg-canvasBg border border-borderSubtle px-3 py-1.5 rounded-2xl">
+              0.637
+            </span>
+          </div>
+
+          <div class="mb-3.5">
+            <span id="r2-class" class="inline-block px-3 py-1 rounded-full bg-roseSoft text-roseAccent text-xs font-bold">
+              פער משמעותי בין מותן לאגן
+            </span>
+          </div>
+
+          <!-- Visual Range Bar -->
+          <div dir="ltr" class="mb-3.5 bg-canvasBg rounded-2xl p-3 border border-borderSubtle">
+            <div class="relative pt-4 pb-1">
+              <div id="r2-marker" class="absolute top-0 -translate-x-1/2 transition-all duration-300 flex flex-col items-center" style="left: 12%;">
+                <span class="w-3 h-3 rounded-full bg-roseAccent border-2 border-white shadow"></span>
+                <span class="w-0.5 h-1.5 bg-roseAccent"></span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-gradient-to-r from-[#C4747E] via-[#D89BA3] to-[#DDD6CF]"></div>
+              <div class="flex justify-between text-[10px] font-bold text-mutedText mt-1.5">
+                <span>0.60</span>
+                <span>0.75</span>
+                <span>0.90</span>
+              </div>
+            </div>
+          </div>
+
+          <p id="r2-tip" class="text-xs sm:text-sm text-charcoal leading-relaxed">
+            <!-- Populated dynamically -->
+          </p>
+        </article>
+
+        <!-- Ratio Card 3: מדד האיזון (Bust/Shoulders ÷ Hips) -->
+        <article class="bg-cardBg rounded-3xl border border-borderSubtle shadow-editorial p-5">
+          <div class="flex items-start justify-between gap-3 mb-2.5">
+            <div>
+              <h3 class="text-base font-extrabold text-charcoal">מדד האיזון</h3>
+              <span dir="ltr" class="ltr-iso inline-block mt-1 px-2.5 py-0.5 rounded-lg bg-canvasBg border border-borderSubtle text-[11px] font-semibold text-mutedText">
+                Bust/Shoulders ÷ Hips
+              </span>
+            </div>
+            <span id="r3-value" dir="ltr" class="ltr-iso text-xl font-extrabold text-charcoal bg-canvasBg border border-borderSubtle px-3 py-1.5 rounded-2xl">
+              0.846
+            </span>
+          </div>
+
+          <div class="mb-3.5">
+            <span id="r3-class" class="inline-block px-3 py-1 rounded-full bg-roseSoft text-roseAccent text-xs font-bold">
+              פלג גוף תחתון דומיננטי
+            </span>
+          </div>
+
+          <!-- Visual Range Bar -->
+          <div dir="ltr" class="mb-3.5 bg-canvasBg rounded-2xl p-3 border border-borderSubtle">
+            <div class="relative pt-4 pb-1">
+              <div id="r3-marker" class="absolute top-0 -translate-x-1/2 transition-all duration-300 flex flex-col items-center" style="left: 13%;">
+                <span class="w-3 h-3 rounded-full bg-roseAccent border-2 border-white shadow"></span>
+                <span class="w-0.5 h-1.5 bg-roseAccent"></span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-gradient-to-r from-[#C4747E] via-[#D89BA3] to-[#DDD6CF]"></div>
+              <div class="flex justify-between text-[10px] font-bold text-mutedText mt-1.5">
+                <span>0.80</span>
+                <span>0.98</span>
+                <span>1.15</span>
+              </div>
+            </div>
+          </div>
+
+          <p id="r3-tip" class="text-xs sm:text-sm text-charcoal leading-relaxed">
+            <!-- Populated dynamically -->
+          </p>
+        </article>
+      </div>
+
+      <!-- TAB 2: סימולטור גזרה -->
+      <div id="tab-panel-simulator" class="hidden animate-enter">
+        <article class="bg-cardBg rounded-3xl border border-borderSubtle shadow-editorial p-4 sm:p-5">
+
+          <!-- Two Primary Mode Buttons -->
+          <div class="grid grid-cols-2 gap-2 mb-3.5">
+            <button
+              type="button"
+              id="sim-btn-golden"
+              class="py-2.5 px-2.5 rounded-2xl border-2 border-roseAccent bg-roseSoft text-charcoal font-bold text-xs transition-all text-center cursor-pointer"
+            >
+              <span class="block">חיתוך הזהב (השיטה שלי)</span>
+              <span dir="ltr" class="ltr-iso text-[11px] font-semibold text-roseAccent mt-0.5">1:1.618 | 38% / 62%</span>
+            </button>
+
+            <button
+              type="button"
+              id="sim-btn-personal"
+              class="py-2.5 px-2.5 rounded-2xl border border-borderSubtle bg-canvasBg hover:bg-roseSoft/40 text-charcoal font-bold text-xs transition-all text-center cursor-pointer"
+            >
+              <span class="block">המלצה מותאמת אישית</span>
+              <span id="sim-personal-sub" class="block text-[11px] font-medium text-mutedText mt-0.5">מותאם ליחסים שלך</span>
+            </button>
+          </div>
+
+          <!-- Zero-Overlap Interactive SVG Human Silhouette (viewBox="0 0 360 270") -->
+          <div class="bg-canvasBg rounded-2xl border border-borderSubtle p-2.5 mb-2.5">
+            <svg
+              id="proportion-svg"
+              viewBox="0 0 360 270"
+              class="w-full h-auto block"
+              role="img"
+              aria-label="תרשים חלוקת פרופורציות על צללית"
+            >
+              <defs>
+                <clipPath id="svg-clip-top">
+                  <rect id="svg-rect-top" x="65" y="24" width="94" height="84" />
+                </clipPath>
+                <clipPath id="svg-clip-bottom">
+                  <rect id="svg-rect-bottom" x="65" y="108" width="94" height="136" />
+                </clipPath>
+              </defs>
+
+              <!-- Top and Floor Reference Guides (y=24 to y=244 -> 220px total height) -->
+              <line x1="22" y1="24" x2="346" y2="24" stroke="#E2DBD4" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="22" y1="244" x2="346" y2="244" stroke="#1E1D1B" stroke-width="1.5" />
+
+              <!-- Far Left Vertical Height Scale at x=28 -->
+              <line x1="28" y1="24" x2="28" y2="244" stroke="#6E6A64" stroke-width="1.2" />
+              <line x1="23" y1="24" x2="33" y2="24" stroke="#6E6A64" stroke-width="1.2" />
+              <line x1="23" y1="244" x2="33" y2="244" stroke="#6E6A64" stroke-width="1.2" />
+              <text
+                id="svg-left-height"
+                x="16"
+                y="134"
+                text-anchor="middle"
+                fill="#6E6A64"
+                font-size="10"
+                font-weight="700"
+                font-family="Heebo, sans-serif"
+                transform="rotate(-90 16 134)"
+              >
+                164 ס״מ
+              </text>
+
+              <!-- Minimalist Human Fashion Silhouette Centered at x=112 -->
+              <!-- Upper Zone Fill -->
+              <g clip-path="url(#svg-clip-top)">
+                <circle cx="112" cy="39" r="11.5" fill="#FFFFFF" stroke="#6E6A64" stroke-width="1.6" />
+                <path
+                  d="M107 51 L117 51 L118 57 L134 62 C138 64 141 68 142 74 L145 120 C145 124 140 124 139 121 L133 82 L126 107 L131 135 L126 240 C126 243 120 243 119 240 L114 154 L110 154 L105 240 C104 243 98 243 98 240 L93 135 L98 107 L91 82 L85 121 C84 124 79 124 79 120 L82 74 C83 68 86 64 90 62 L106 57 Z"
+                  fill="#FFFFFF"
+                  stroke="#6E6A64"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+              </g>
+
+              <!-- Lower Zone Fill (Soft Rose-Terracotta Tint) -->
+              <g clip-path="url(#svg-clip-bottom)">
+                <circle cx="112" cy="39" r="11.5" fill="#FDF4F5" stroke="#1E1D1B" stroke-width="1.7" />
+                <path
+                  d="M107 51 L117 51 L118 57 L134 62 C138 64 141 68 142 74 L145 120 C145 124 140 124 139 121 L133 82 L126 107 L131 135 L126 240 C126 243 120 243 119 240 L114 154 L110 154 L105 240 C104 243 98 243 98 240 L93 135 L98 107 L91 82 L85 121 C84 124 79 124 79 120 L82 74 C83 68 86 64 90 62 L106 57 Z"
+                  fill="#FDF4F5"
+                  stroke="#1E1D1B"
+                  stroke-width="1.7"
+                  stroke-linejoin="round"
+                />
+              </g>
+
+              <!-- Horizontal Dashed Rose-Terracotta Waist Line Across Silhouette -->
+              <line
+                id="svg-waist-line"
+                x1="62"
+                y1="108"
+                x2="166"
+                y2="108"
+                stroke="#C4747E"
+                stroke-width="2"
+                stroke-dasharray="4 3"
+              />
+              <circle id="svg-waist-dot" cx="112" cy="108" r="3.5" fill="#C4747E" stroke="#FFFFFF" stroke-width="1.5" />
+
+              <!-- Vertical Split Scale Line at x=174 -->
+              <line id="svg-split-top-line" x1="174" y1="24" x2="174" y2="105" stroke="#6E6A64" stroke-width="1.2" />
+              <line id="svg-split-bot-line" x1="174" y1="111" x2="174" y2="244" stroke="#C4747E" stroke-width="1.6" />
+
+              <!-- Right-Hand Non-Overlapping Dimension Column Centered at x=265 -->
+              <text
+                id="svg-upper-label"
+                x="265"
+                y="59"
+                text-anchor="middle"
+                fill="#1E1D1B"
+                font-size="11.5"
+                font-weight="800"
+                font-family="Heebo, sans-serif"
+              >
+                38% חלק עליון
+              </text>
+              <text
+                id="svg-upper-cm-label"
+                x="265"
+                y="74"
+                text-anchor="middle"
+                fill="#6E6A64"
+                font-size="10.5"
+                font-weight="700"
+                font-family="Heebo, sans-serif"
+              >
+                63 ס״מ
+              </text>
+
+              <!-- High-Contrast Charcoal Pill Badge Aligned at Waist Break Point -->
+              <rect id="svg-waist-pill" x="183" y="96" width="164" height="24" rx="12" fill="#1E1D1B" />
+              <text
+                id="svg-waist-pill-text"
+                x="265"
+                y="111.5"
+                text-anchor="middle"
+                fill="#FFFFFF"
+                font-size="10"
+                font-weight="700"
+                font-family="Heebo, sans-serif"
+              >
+                קו מותן: 101 ס״מ מהרצפה
+              </text>
+
+              <!-- Lower Zone % + cm Label -->
+              <text
+                id="svg-lower-label"
+                x="265"
+                y="174"
+                text-anchor="middle"
+                fill="#C4747E"
+                font-size="11.5"
+                font-weight="800"
+                font-family="Heebo, sans-serif"
+              >
+                62% חלק תחתון
+              </text>
+              <text
+                id="svg-lower-cm-label"
+                x="265"
+                y="189"
+                text-anchor="middle"
+                fill="#1E1D1B"
+                font-size="10.5"
+                font-weight="700"
+                font-family="Heebo, sans-serif"
+              >
+                101 ס״מ
+              </text>
+            </svg>
+          </div>
+
+          <!-- Secondary Toggle Link for 50% / 50% Symmetric Comparison -->
+          <div class="text-center mb-3">
+            <button
+              type="button"
+              id="sim-btn-symmetric"
+              class="inline-block py-1.5 px-3 rounded-full text-xs font-semibold text-mutedText hover:text-charcoal underline underline-offset-4 transition-colors cursor-pointer"
+            >
+              השוואה לחלוקה סימטרית (50% / 50%)
+            </button>
+          </div>
+
+          <!-- 2 Concise Bullet Takeaways Below the SVG -->
+          <ul class="bg-canvasBg rounded-2xl border border-borderSubtle p-3.5 space-y-2 text-xs sm:text-[13px] leading-relaxed list-disc pr-6">
+            <li id="sim-line-1" class="text-charcoal">
+              <!-- Populated dynamically -->
+            </li>
+            <li id="sim-line-2" class="text-charcoal">
+              <!-- Populated dynamically -->
+            </li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- TAB 3: קניות אונליין -->
+      <div id="tab-panel-shopping" class="hidden space-y-4 animate-enter">
+
+        <!-- Card 1: Target Inseam Range in cm -->
+        <article class="bg-cardBg rounded-3xl border border-borderSubtle shadow-editorial p-5">
+          <h3 class="text-base font-extrabold text-charcoal mb-3">
+            טווח אורך רגל פנימי מומלץ (<span dir="ltr" class="ltr-iso">Inseam</span>)
+          </h3>
+
+          <div class="space-y-2 mb-3.5">
+            <div class="flex items-center justify-between bg-canvasBg rounded-2xl px-3.5 py-2.5 border border-borderSubtle text-xs sm:text-sm">
+              <span class="font-medium text-charcoal">מכנסיים ארוכים (מעל נעל שפיץ / עקב):</span>
+              <span id="shop-inseam-long" dir="ltr" class="ltr-iso font-extrabold text-roseAccent">77 - 80 ס״מ</span>
+            </div>
+            <div class="flex items-center justify-between bg-canvasBg rounded-2xl px-3.5 py-2.5 border border-borderSubtle text-xs sm:text-sm">
+              <span class="font-medium text-charcoal">מכנסיים עד הקרסול (עם נעל עדינה):</span>
+              <span id="shop-inseam-ankle" dir="ltr" class="ltr-iso font-extrabold text-roseAccent">70 - 72 ס״מ</span>
+            </div>
+          </div>
+
+          <p class="text-xs text-mutedText leading-relaxed">
+            במקום לנחש לפי המידה בתווית, בדקי בטבלת המידות באתר את אורך התפר הפנימי (<span dir="ltr" class="ltr-iso font-semibold">Inseam</span>) בס״מ.
+          </p>
+        </article>
+
+        <!-- Card 2: Model vs. Me Comparison Calculator -->
+        <article class="bg-cardBg rounded-3xl border border-borderSubtle shadow-editorial p-5">
+          <h3 class="text-base font-extrabold text-charcoal mb-1">
+            השוואה לנתוני הדוגמנית באתר (<span dir="ltr" class="ltr-iso font-bold text-mutedText text-xs">Model vs. Me</span>)
+          </h3>
+          <p class="text-xs text-mutedText leading-relaxed mb-4">
+            הזיני את הגובה והיקפי המותן והאגן של הדוגמנית שמופיעים בפירוט הפריט באתר כדי לחזות את אורך המכפלת והתאמת המותן והאגן:
+          </p>
+
+          <!-- Model Inputs -->
+          <div class="grid grid-cols-3 gap-2.5 mb-3.5">
+            <div>
+              <label for="model-input-height" class="block text-[11px] font-bold text-charcoal mb-1">
+                גובה (ס״מ)
+              </label>
+              <input
+                type="number"
+                id="model-input-height"
+                inputmode="decimal"
+                step="0.1"
+                dir="ltr"
+                value="177"
+                class="w-full h-11 px-2.5 rounded-xl bg-canvasBg border border-borderSubtle text-charcoal text-center font-bold text-sm focus:outline-none focus:bg-cardBg focus:border-roseAccent"
+              />
+            </div>
+            <div>
+              <label for="model-input-waist" class="block text-[11px] font-bold text-charcoal mb-1">
+                היקף מותן (ס״מ)
+              </label>
+              <input
+                type="number"
+                id="model-input-waist"
+                inputmode="decimal"
+                step="0.1"
+                dir="ltr"
+                value="61"
+                class="w-full h-11 px-2.5 rounded-xl bg-canvasBg border border-borderSubtle text-charcoal text-center font-bold text-sm focus:outline-none focus:bg-cardBg focus:border-roseAccent"
+              />
+            </div>
+            <div>
+              <label for="model-input-hips" class="block text-[11px] font-bold text-charcoal mb-1">
+                היקף אגן (ס״מ)
+              </label>
+              <input
+                type="number"
+                id="model-input-hips"
+                inputmode="decimal"
+                step="0.1"
+                dir="ltr"
+                value="89"
+                class="w-full h-11 px-2.5 rounded-xl bg-canvasBg border border-borderSubtle text-charcoal text-center font-bold text-sm focus:outline-none focus:bg-cardBg focus:border-roseAccent"
+              />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="compare-model-btn"
+            class="w-full py-2.5 px-4 rounded-2xl bg-charcoal hover:bg-[#32302E] text-white font-bold text-xs sm:text-sm transition-all mb-4 cursor-pointer"
+          >
+            השווה את היחסים שלנו
+          </button>
+
+          <!-- Practical Comparison Insights -->
+          <div id="model-insights-box" class="bg-canvasBg rounded-2xl border border-borderSubtle p-3.5 space-y-2.5 text-xs sm:text-sm leading-relaxed">
+            <!-- Populated dynamically -->
+          </div>
+        </article>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- 4. FOOTER -->
+  <footer class="border-t border-borderSubtle bg-cardBg/80 py-4 px-4 text-center">
+    <p class="text-xs text-mutedText">
+      <span dir="ltr" class="ltr-iso font-bold text-charcoal">@yuval.dress.code</span>
+      <span class="mx-1.5">•</span>
+      <span>הנדסת פרופורציות לכל לוק</span>
+    </p>
+  </footer>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'proportion_lab_custom_user';
+
+      // 5 Uniform Body-Proportion Presets (no personal names, no brand names, no clothing size letters)
+      const PRESETS = {
+        narrowWaistLongLegs: {
+          label: 'מותן צרה ורגליים ארוכות',
+          height: 164,
+          inseam: 78,
+          waist: 58,
+          hips: 91,
+          bust: 77
+        },
+        broadBody: {
+          label: 'מבנה רחב',
+          height: 162,
+          inseam: 71,
+          waist: 84,
+          hips: 96,
+          bust: 106
+        },
+        longTorso: {
+          label: 'טורסו ארוך ומבנה ישר',
+          height: 162,
+          inseam: 71,
+          waist: 74,
+          hips: 92,
+          bust: 90
+        },
+        curvyDefined: {
+          label: 'קימורים מלאים',
+          height: 166,
+          inseam: 75,
+          waist: 82,
+          hips: 114,
+          bust: 108
+        },
+        petiteBalanced: {
+          label: 'פטיט מאוזנת',
+          height: 155,
+          inseam: 71,
+          waist: 64,
+          hips: 86,
+          bust: 83
+        }
+      };
+
+      // Application State
+      const appState = {
+        measurements: null,
+        ratios: null,
+        activeTab: 'ratios',
+        simMode: 'golden', // 'golden' | 'personal'
+        symmetricCompare: false,
+        activePresetKey: 'narrowWaistLongLegs', // 'custom' or one of PRESETS keys
+        copyText: ''
+      };
+
+      // DOM References
+      const form = document.getElementById('measurements-form');
+      const resultsWrapper = document.getElementById('results-wrapper');
+      const activeProfileBadge = document.getElementById('active-profile-badge');
+      const clearFieldsBtn = document.getElementById('clear-fields-btn');
+
+      const fields = {
+        height: document.getElementById('field-height'),
+        inseam: document.getElementById('field-inseam'),
+        waist: document.getElementById('field-waist'),
+        hips: document.getElementById('field-hips'),
+        bust: document.getElementById('field-bust')
+      };
+
+      const errEls = {
+        height: document.getElementById('err-height'),
+        inseam: document.getElementById('err-inseam'),
+        waist: document.getElementById('err-waist'),
+        hips: document.getElementById('err-hips'),
+        bust: document.getElementById('err-bust')
+      };
+
+      const presetPills = document.querySelectorAll('.preset-pill');
+      const tabButtons = document.querySelectorAll('.tab-btn');
+
+      // Simulator Buttons
+      const simBtnGolden = document.getElementById('sim-btn-golden');
+      const simBtnPersonal = document.getElementById('sim-btn-personal');
+      const simBtnSymmetric = document.getElementById('sim-btn-symmetric');
+
+      // Shopping Model Comparison Inputs
+      const modelHeightEl = document.getElementById('model-input-height');
+      const modelWaistEl = document.getElementById('model-input-waist');
+      const modelHipsEl = document.getElementById('model-input-hips');
+      const compareModelBtn = document.getElementById('compare-model-btn');
+
+      // Copy & Toast DOM
+      const copyResultsBtn = document.getElementById('copy-results-btn');
+      const copyBtnLabel = document.getElementById('copy-btn-label');
+      const toastBanner = document.getElementById('toast-banner');
+      const toastText = document.getElementById('toast-text');
+
+      let toastTimer = null;
+      function showToast(message) {
+        toastText.textContent = message;
+        toastBanner.classList.remove('opacity-0', 'translate-y-2');
+        toastBanner.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastBanner.classList.add('opacity-0', 'translate-y-2');
+          toastBanner.classList.remove('opacity-100', 'translate-y-0');
+        }, 2500);
+      }
+
+      // Accordion Setup
+      const measureGuideBtn = document.getElementById('measure-guide-btn');
+      const measureGuidePanel = document.getElementById('measure-guide-panel');
+      const measureGuideChevron = document.getElementById('measure-guide-chevron');
+
+      measureGuideBtn.addEventListener('click', function () {
+        const isOpen = measureGuidePanel.classList.toggle('is-open');
+        measureGuideBtn.setAttribute('aria-expanded', String(isOpen));
+        measureGuideChevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+
+      /**
+       * LocalStorage Persistence Helpers (strictly for user's own self-fill measurements)
+       */
+      function readPersonalStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (
+            parsed &&
+            typeof parsed.height === 'number' &&
+            typeof parsed.inseam === 'number' &&
+            typeof parsed.waist === 'number' &&
+            typeof parsed.hips === 'number' &&
+            typeof parsed.bust === 'number'
+          ) {
+            return parsed;
+          }
+        } catch (e) {
+          return null;
+        }
+        return null;
+      }
+
+      function writePersonalStorage(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          // Ignore storage restrictions in private mode
+        }
+      }
+
+      function clearPersonalStorage() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {
+          // Ignore
+        }
+      }
+
+      /**
+       * Sync Active Preset Pill Styling, Status Badge, and Clear Button Visibility
+       */
+      function syncActiveModeUI() {
+        const activeKey = appState.activePresetKey;
+
+        presetPills.forEach(function (pill) {
+          const isMatch = pill.getAttribute('data-preset') === activeKey;
+          if (isMatch) {
+            pill.classList.remove('bg-canvasBg', 'text-charcoal', 'border-borderSubtle');
+            pill.classList.add('bg-charcoal', 'text-white', 'border-charcoal');
+          } else {
+            pill.classList.add('bg-canvasBg', 'text-charcoal', 'border-borderSubtle');
+            pill.classList.remove('bg-charcoal', 'text-white', 'border-charcoal');
+          }
+        });
+
+        if (activeKey === 'custom') {
+          activeProfileBadge.textContent = 'מילוי עצמי';
+          clearFieldsBtn.classList.remove('hidden');
+        } else if (PRESETS[activeKey]) {
+          activeProfileBadge.textContent = PRESETS[activeKey].label;
+          clearFieldsBtn.classList.add('hidden');
+        }
+      }
+
+      /**
+       * Input Validation Helpers
+       */
+      function setFieldError(key, msg) {
+        const input = fields[key];
+        const err = errEls[key];
+        if (msg) {
+          input.classList.add('border-roseAccent', 'bg-roseSoft/40');
+          input.classList.remove('border-borderSubtle');
+          err.textContent = msg;
+          err.classList.remove('hidden');
+        } else {
+          input.classList.remove('border-roseAccent', 'bg-roseSoft/40');
+          input.classList.add('border-borderSubtle');
+          err.textContent = '';
+          err.classList.add('hidden');
+        }
+      }
+
+      function clearAllErrors() {
+        Object.keys(fields).forEach(function (k) {
+          setFieldError(k, '');
+        });
+      }
+
+      function parseInputsSilently() {
+        const limits = {
+          height: { min: 120, max: 220 },
+          inseam: { min: 45, max: 130 },
+          waist: { min: 40, max: 180 },
+          hips: { min: 55, max: 200 },
+          bust: { min: 50, max: 190 }
+        };
+        const values = {};
+        const keys = Object.keys(limits);
+        for (let i = 0; i < keys.length; i += 1) {
+          const key = keys[i];
+          const raw = fields[key].value.trim();
+          const num = parseFloat(raw);
+          if (!raw || Number.isNaN(num) || num < limits[key].min || num > limits[key].max) {
+            return null;
+          }
+          values[key] = num;
+        }
+        if (values.inseam >= values.height) return null;
+        return values;
+      }
+
+      function validateFormInputs() {
+        clearAllErrors();
+        const limits = {
+          height: { min: 120, max: 220, label: 'גובה' },
+          inseam: { min: 45, max: 130, label: 'אורך רגל פנימי' },
+          waist: { min: 40, max: 180, label: 'היקף מותן' },
+          hips: { min: 55, max: 200, label: 'היקף אגן' },
+          bust: { min: 50, max: 190, label: 'היקף חזה / כתפיים' }
+        };
+
+        const values = {};
+        let isValid = true;
+        let firstInvalid = null;
+
+        Object.keys(limits).forEach(function (key) {
+          const raw = fields[key].value.trim();
+          const num = parseFloat(raw);
+          const rule = limits[key];
+
+          if (!raw || Number.isNaN(num)) {
+            setFieldError(key, 'נא להזין ' + rule.label);
+            isValid = false;
+            if (!firstInvalid) firstInvalid = fields[key];
+          } else if (num < rule.min || num > rule.max) {
+            setFieldError(key, 'טווח תקין: ' + rule.min + '-' + rule.max + ' ס״מ');
+            isValid = false;
+            if (!firstInvalid) firstInvalid = fields[key];
+          } else {
+            values[key] = num;
+          }
+        });
+
+        if (values.height && values.inseam && values.inseam >= values.height) {
+          setFieldError('inseam', 'אורך הרגל הפנימי חייב להיות קצר מהגובה');
+          isValid = false;
+          if (!firstInvalid) firstInvalid = fields.inseam;
+        }
+
+        if (!isValid && firstInvalid) {
+          firstInvalid.focus();
+          return null;
+        }
+        return values;
+      }
+
+      /**
+       * Ratio Evaluations & Universal Styling Guidance
+       */
+      function evaluateLengthRatio(lengthRatio) {
+        if (lengthRatio < 0.455) {
+          return {
+            badge: 'רגל קצרה ביחס לטורסו',
+            shortBadge: 'רגל קצרה יחסית',
+            tip: 'העדיפי מכנסיים בגזרה גבוהה יחד עם חולצה קצרה או מוכנסת פנימה כדי להרים ויזואלית את קו המותן לכיוון חיתוך הזהב. נעליים עדינות בגוון קרוב למכנסיים או עם חרטום מחודד ימשיכו את קו הרגל וימנעו חיתוך.'
+          };
+        }
+        if (lengthRatio <= 0.472) {
+          return {
+            badge: 'יחס אורך מאוזן',
+            shortBadge: 'יחס אורך מאוזן',
+            tip: 'יש לך גמישות במיקום קו המותן. שמרי על מעבר נקי וברור בין החלק העליון לחלק התחתון כדי לשמר את הזרימה הטבעית של הגוף ולהיראות אסופה בכל לוק.'
+          };
+        }
+        return {
+          badge: 'רגל ארוכה ביחס לגובה',
+          shortBadge: 'רגל ארוכה יחסית',
+          tip: 'שמרי על קו רגל רציף בעזרת גזרה גבוהה ומכנסיים באורך מלא שנשפכים מעל נעלי שפיץ, או חיתוך מכוון בקרסול עם נעל עדינה. שכבות עליונות באורך מותן יבליטו את האורך הטבעי שלך.'
+        };
+      }
+
+      function evaluateCurveRatio(curveRatio) {
+        if (curveRatio < 0.72) {
+          return {
+            badge: 'פער משמעותי בין מותן לאגן',
+            shortBadge: 'פער מותן-אגן',
+            tip: 'הדגישי את המותן הצרה בצורה נקייה עם בגד גוף צמוד או חולצה באורך מותן. חוק החגורה: השתמשי בחגורה כאקססורי דקורטיבי בלבד, ולעולם לא כדי לכווץ מכנסיים רחבים במותן (הצרה אצל תופרת היא הפתרון הנכון).'
+          };
+        }
+        if (curveRatio <= 0.79) {
+          return {
+            badge: 'קימור בינוני ומאוזן',
+            shortBadge: 'קימור מאוזן',
+            tip: 'הדגשת מותן עדינה עובדת עלייך באופן טבעי. בחרי בדים יציבים ומובנים שמלווים את קו הגוף ברכות מבלי ליצור כיווצים או עודפי בד במותן.'
+          };
+        }
+        return {
+          badge: 'מבנה ישר ונקי',
+          shortBadge: 'מבנה ישר ונקי',
+          tip: 'מכנסיים בגזרה ישרה ונקייה ושכבות עליונות אנכיות פתוחות (כמו ז׳קט מחויט פתוח או חולצה מכופתרת פתוחה) יוצרים קו אורך מחמיא ומבנה אסוף, בלי צורך בהצמדה נוקשה או בחגורות עבות במותן.'
+        };
+      }
+
+      function evaluateBalanceRatio(balanceRatio) {
+        if (balanceRatio < 0.92) {
+          return {
+            badge: 'פלג גוף תחתון דומיננטי',
+            shortBadge: 'תחתון דומיננטי',
+            tip: 'הוסיפי עניין או נפח בחלק העליון (כתפיים מובנות, מחשוף מעניין או גוונים בהירים למעלה) כדי לאזן את האגן. בחלק התחתון שמרי על קווים נקיים וארוכים.'
+          };
+        }
+        if (balanceRatio <= 1.03) {
+          return {
+            badge: 'איזון סימטרי בין חלק עליון לתחתון',
+            shortBadge: 'איזון סימטרי',
+            tip: 'החלק העליון והתחתון שלך מאוזנים טבעית, כך שתוכלי לשחק בחופשיות עם נפחים. זכרי שכשאת בוחרת מכנסיים רחבים או בגזרת בארל, חשוב לשמור על חלק עליון צמוד ונקי.'
+          };
+        }
+        return {
+          badge: 'פלג גוף עליון דומיננטי',
+          shortBadge: 'עליון דומיננטי',
+          tip: 'פתחי את אזור הצוואר והכתפיים בעזרת מפתחים פתוחים (צווארון V או חולצה מכופתרת פתוחה, והימנעות מצווארון סגור או שרוולים תפוחים), ושלבי מכנסיים בגזרה ישרה או רחבה וגבוהה (במקום גזרות צמודות) כדי להוסיף משקל ויזואלי מאוזן למטה.'
+        };
+      }
+
+      function computeMarkerPercent(val, minVal, maxVal) {
+        const pct = ((val - minVal) / (maxVal - minVal)) * 100;
+        return Math.max(6, Math.min(94, pct));
+      }
+
+      /**
+       * Switch Active Tab
+       */
+      function switchTab(tabName) {
+        appState.activeTab = tabName;
+
+        tabButtons.forEach(function (btn) {
+          const isSelected = btn.getAttribute('data-tab') === tabName;
+          if (isSelected) {
+            btn.className = 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-charcoal text-white transition-all cursor-pointer';
+          } else {
+            btn.className = 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold text-mutedText hover:text-charcoal transition-all cursor-pointer';
+          }
+        });
+
+        const panels = {
+          ratios: document.getElementById('tab-panel-ratios'),
+          simulator: document.getElementById('tab-panel-simulator'),
+          shopping: document.getElementById('tab-panel-shopping')
+        };
+
+        Object.keys(panels).forEach(function (key) {
+          if (key === tabName) {
+            panels[key].classList.remove('hidden');
+          } else {
+            panels[key].classList.add('hidden');
+          }
+        });
+      }
+
+      /**
+       * Render Tab 2: Interactive SVG Silhouette Simulator
+       */
+      function renderSimulator() {
+        const m = appState.measurements;
+        const r = appState.ratios;
+        if (!m || !r) return;
+
+        const h = m.height;
+        const needsGoldenFocus = r.lengthRatio < 0.465;
+
+        const activeBtnClass = 'py-2.5 px-2.5 rounded-2xl border-2 border-roseAccent bg-roseSoft text-charcoal font-bold text-xs transition-all text-center cursor-pointer';
+        const inactiveBtnClass = 'py-2.5 px-2.5 rounded-2xl border border-borderSubtle bg-canvasBg hover:bg-roseSoft/40 text-charcoal font-bold text-xs transition-all text-center cursor-pointer';
+
+        if (appState.simMode === 'golden') {
+          simBtnGolden.className = activeBtnClass;
+          simBtnPersonal.className = inactiveBtnClass;
+        } else {
+          simBtnGolden.className = inactiveBtnClass;
+          simBtnPersonal.className = activeBtnClass;
+        }
+
+        document.getElementById('sim-personal-sub').textContent = needsGoldenFocus
+          ? 'מומלץ לך: 38% / 62%'
+          : 'זהב 38/62 או כסף 41/59';
+
+        let upperRatio = 0.382;
+        if (appState.symmetricCompare) {
+          upperRatio = 0.50;
+          simBtnSymmetric.textContent = 'חזרה לתצוגת הפרופורציה המומלצת';
+        } else {
+          simBtnSymmetric.textContent = 'השוואה לחלוקה סימטרית (50% / 50%)';
+          if (appState.simMode === 'personal' && !needsGoldenFocus) {
+            upperRatio = 0.414;
+          } else {
+            upperRatio = 0.382;
+          }
+        }
+
+        const upperPct = Math.round(upperRatio * 100);
+        const lowerPct = 100 - upperPct;
+        const lowerCm = Math.round(h * (1 - upperRatio));
+        const upperCm = Math.round(h - lowerCm);
+
+        // SVG geometry (top y=24 to floor y=244 -> 220px total height)
+        const totalSvgH = 220;
+        const upperPx = +(totalSvgH * upperRatio).toFixed(1);
+        const lowerPx = +(totalSvgH - upperPx).toFixed(1);
+        const waistY = +(24 + upperPx).toFixed(1);
+
+        document.getElementById('svg-left-height').textContent = h + ' ס״מ';
+
+        document.getElementById('svg-rect-top').setAttribute('height', String(upperPx));
+        const rectBottom = document.getElementById('svg-rect-bottom');
+        rectBottom.setAttribute('y', String(waistY));
+        rectBottom.setAttribute('height', String(lowerPx));
+
+        const waistLine = document.getElementById('svg-waist-line');
+        waistLine.setAttribute('y1', String(waistY));
+        waistLine.setAttribute('y2', String(waistY));
+
+        const waistDot = document.getElementById('svg-waist-dot');
+        waistDot.setAttribute('cy', String(waistY));
+
+        document.getElementById('svg-split-top-line').setAttribute('y2', Math.max(28, waistY - 3).toFixed(1));
+        document.getElementById('svg-split-bot-line').setAttribute('y1', Math.min(240, waistY + 3).toFixed(1));
+
+        document.getElementById('svg-waist-pill').setAttribute('y', (waistY - 12).toFixed(1));
+        const pillText = document.getElementById('svg-waist-pill-text');
+        pillText.setAttribute('y', (waistY + 3.5).toFixed(1));
+        pillText.textContent = 'קו מותן: ' + lowerCm + ' ס״מ מהרצפה';
+
+        const upperLabelY = Math.min(waistY - 34, Math.max(46, 24 + upperPx * 0.42));
+        const upperLabel = document.getElementById('svg-upper-label');
+        upperLabel.setAttribute('y', upperLabelY.toFixed(1));
+        upperLabel.textContent = upperPct + '% חלק עליון';
+
+        const upperCmLabel = document.getElementById('svg-upper-cm-label');
+        upperCmLabel.setAttribute('y', (upperLabelY + 15).toFixed(1));
+        upperCmLabel.textContent = upperCm + ' ס״מ';
+
+        const lowerLabelY = Math.max(waistY + 34, Math.min(212, waistY + lowerPx * 0.45));
+        const lowerLabel = document.getElementById('svg-lower-label');
+        lowerLabel.setAttribute('y', lowerLabelY.toFixed(1));
+        lowerLabel.textContent = lowerPct + '% חלק תחתון';
+
+        const lowerCmLabel = document.getElementById('svg-lower-cm-label');
+        lowerCmLabel.setAttribute('y', (lowerLabelY + 15).toFixed(1));
+        lowerCmLabel.textContent = lowerCm + ' ס״מ';
+
+        // 2 Concise Bullet Takeaways Below the SVG
+        const line1 = document.getElementById('sim-line-1');
+        const line2 = document.getElementById('sim-line-2');
+        const goldenLowerCm = Math.round(h * 0.618);
+        const goldenUpperCm = Math.round(h - goldenLowerCm);
+        const silverLowerCm = Math.round(h * 0.586);
+
+        let balanceAdvice = '';
+        if (r.balanceRatio > 1.03) {
+          balanceAdvice = 'שלבי מפתח פתוח למעלה (צווארון V או שכבה פתוחה) עם מכנסיים ישרים או רחבים בגזרה גבוהה להוספת נפח מאוזן למטה.';
+        } else if (r.balanceRatio < 0.92) {
+          balanceAdvice = 'הוסיפי עניין בחלק העליון (צווארון מודגש או שרוולים מובנים) לצד קו נקי וארוך בחלק התחתון.';
+        } else {
+          balanceAdvice = 'אזני נפחים: חלק תחתון רחב (כמו מכנסי בארל) דורש חלק עליון צמוד ונקי.';
+        }
+
+        if (appState.symmetricCompare) {
+          line1.innerHTML = '<strong>חלוקת <span dir="ltr" class="ltr-iso">50% / 50%</span> (<span dir="ltr" class="ltr-iso">' + upperCm + '</span> ס״מ / <span dir="ltr" class="ltr-iso">' + lowerCm + '</span> ס״מ):</strong> חיתוך הצללית בדיוק באמצע מקצר את הרגליים ומדגיש רוחב במרכז הגוף; הרמת המותן ל-<span dir="ltr" class="ltr-iso">' + goldenLowerCm + '</span> ס״מ מחזירה אורך וזרימה.';
+          line2.innerHTML = '<strong>איזון הגזרה:</strong> ' + balanceAdvice;
+        } else if (appState.simMode === 'golden') {
+          line1.innerHTML = '<strong>חיתוך הזהב (<span dir="ltr" class="ltr-iso">' + goldenUpperCm + '</span> ס״מ עליון / <span dir="ltr" class="ltr-iso">' + goldenLowerCm + '</span> ס״מ תחתון):</strong> מיקום המותן בגובה <span dir="ltr" class="ltr-iso">' + goldenLowerCm + '</span> ס״מ מהרצפה (בעזרת מכנסיים בגזרה גבוהה ובגד גוף צמוד או חולצה באורך מותן) מאריך ויזואלית את הרגליים.';
+          line2.innerHTML = '<strong>איזון הגזרה:</strong> ' + balanceAdvice;
+        } else {
+          if (needsGoldenFocus) {
+            line1.innerHTML = '<strong>המלצה אישית — חיתוך הזהב (<span dir="ltr" class="ltr-iso">38% / 62%</span>):</strong> עם מדד אורך של <span dir="ltr" class="ltr-iso">' + r.lengthRatio.toFixed(3) + '</span>, הרמת קו המותן ל-<span dir="ltr" class="ltr-iso">' + goldenLowerCm + '</span> ס״מ (מכנסיים בגזרה גבוהה וחולצה קצרה או מוכנסת פנימה) מאריכה משמעותית את הרגליים.';
+          } else {
+            line1.innerHTML = '<strong>המלצה אישית — גמישות גזרה:</strong> בחרי בחיתוך הזהב (<span dir="ltr" class="ltr-iso">38% / 62%</span>, קו מותן ב-<span dir="ltr" class="ltr-iso">' + goldenLowerCm + '</span> ס״מ עם בגד גוף צמוד) למראה חד ואסוף, או בחיתוך הכסף / היחס היפני (<span dir="ltr" class="ltr-iso">1:1.414</span>, <span dir="ltr" class="ltr-iso">41% / 59%</span> ב-<span dir="ltr" class="ltr-iso">' + silverLowerCm + '</span> ס״מ עם סריג רך או גזרה ישרה) ללוק רגוע ומאוזן.';
+          }
+          line2.innerHTML = '<strong>איזון הגזרה:</strong> ' + balanceAdvice;
+        }
+      }
+
+      /**
+       * Render Tab 3: Model vs. Me Online Shopping Comparison
+       */
+      function renderModelComparison() {
+        const m = appState.measurements;
+        const r = appState.ratios;
+        if (!m || !r) return;
+
+        const box = document.getElementById('model-insights-box');
+        const modHeight = parseFloat(modelHeightEl.value);
+        const modWaist = parseFloat(modelWaistEl.value);
+        const modHips = parseFloat(modelHipsEl.value);
+
+        if (
+          Number.isNaN(modHeight) ||
+          Number.isNaN(modWaist) ||
+          Number.isNaN(modHips) ||
+          modHeight < 130 ||
+          modWaist < 40 ||
+          modHips < 55
+        ) {
+          box.innerHTML = '<p class="text-xs text-mutedText">הזיני נתונים תקינים של הדוגמנית באתר כדי לקבל השוואה.</p>';
+          return;
+        }
+
+        const heightDiff = +(modHeight - m.height).toFixed(1);
+        const estLegDiff = Math.round(Math.abs(heightDiff) * 0.46);
+        const modelWhr = +(modWaist / modHips).toFixed(3);
+        const whrDiff = +(modelWhr - r.curveRatio).toFixed(3);
+
+        let insight1 = '';
+        if (heightDiff > 3) {
+          insight1 = '<strong>1. אורך ומכפלת:</strong> הדוגמנית גבוהה ממך ב-<span dir="ltr" class="ltr-iso font-bold">' + heightDiff + '</span> ס״מ (פער מוערך של כ-<span dir="ltr" class="ltr-iso font-bold">' + estLegDiff + '</span> ס״מ באורך הרגל) — מכנסיים באורך מלא עליה ידרשו קיצור מכפלת או נעל עם עקב.';
+        } else if (heightDiff < -3) {
+          insight1 = '<strong>1. אורך ומכפלת:</strong> הדוגמנית נמוכה ממך ב-<span dir="ltr" class="ltr-iso font-bold">' + Math.abs(heightDiff) + '</span> ס״מ (פער מוערך של כ-<span dir="ltr" class="ltr-iso font-bold">' + estLegDiff + '</span> ס״מ באורך הרגל) — מכנסיים מלאים עליה עשויים להגיע אצלך מעל הקרסול.';
+        } else {
+          insight1 = '<strong>1. אורך ומכפלת:</strong> הגובה שלכן דומה מאוד (הפרש של <span dir="ltr" class="ltr-iso font-bold">' + Math.abs(heightDiff) + '</span> ס״מ) — אורך המכנס בתמונה משקף היטב איך הוא ייפול עלייך.';
+        }
+
+        let insight2 = '';
+        if (whrDiff > 0.03) {
+          insight2 = '<strong>2. התאמת מותן ואגן (<span dir="ltr" class="ltr-iso">' + r.curveRatio.toFixed(3) + '</span> מול <span dir="ltr" class="ltr-iso">' + modelWhr.toFixed(3) + '</span>):</strong> יחס המותן-אגן שלך קמור יותר משל הדוגמנית, ולכן המכנס צפוי להישאר פתוח יותר במותן אצלך — עדיפה הצרה אצל תופרת על פני הידוק בחגורה.';
+        } else if (whrDiff < -0.03) {
+          insight2 = '<strong>2. התאמת מותן ואגן (<span dir="ltr" class="ltr-iso">' + r.curveRatio.toFixed(3) + '</span> מול <span dir="ltr" class="ltr-iso">' + modelWhr.toFixed(3) + '</span>):</strong> יחס המותן-אגן שלך ישר יותר משל הדוגמנית — בחרי גזרה ישרה עם בד יציב שתעניק מרחב נוח במותן בלי לחץ.';
+        } else {
+          insight2 = '<strong>2. התאמת מותן ואגן (<span dir="ltr" class="ltr-iso">' + r.curveRatio.toFixed(3) + '</span> מול <span dir="ltr" class="ltr-iso">' + modelWhr.toFixed(3) + '</span>):</strong> יחס המותן-אגן שלכן כמעט זהה — הפריט צפוי לשבת עלייך במותן ובאגן בצורה דומה מאוד לתמונה.';
+        }
+
+        box.innerHTML = '<p class="text-charcoal">' + insight1 + '</p><p class="text-charcoal">' + insight2 + '</p>';
+      }
+
+      /**
+       * Main Calculation & UI Render Function
+       */
+      function calculateAndRender(data, options) {
+        const opts = options || { savePersonal: false, scrollToResults: false, keepTab: false };
+
+        appState.measurements = {
+          height: data.height,
+          inseam: data.inseam,
+          waist: data.waist,
+          hips: data.hips,
+          bust: data.bust
+        };
+
+        appState.ratios = {
+          lengthRatio: +(data.inseam / data.height).toFixed(3),
+          curveRatio: +(data.waist / data.hips).toFixed(3),
+          balanceRatio: +(data.bust / data.hips).toFixed(3)
+        };
+
+        if (opts.savePersonal) {
+          writePersonalStorage(appState.measurements);
+        }
+
+        syncActiveModeUI();
+
+        const lenEval = evaluateLengthRatio(appState.ratios.lengthRatio);
+        const curEval = evaluateCurveRatio(appState.ratios.curveRatio);
+        const balEval = evaluateBalanceRatio(appState.ratios.balanceRatio);
+
+        const goldenWaistCm = Math.round(data.height * 0.618);
+        const inseamLongMin = Math.round(data.inseam - 1);
+        const inseamLongMax = Math.round(data.inseam + 2);
+        const inseamAnkleMin = Math.round(data.inseam - 8);
+        const inseamAnkleMax = Math.round(data.inseam - 6);
+
+        // Populate Tab 1: Shareable Summary Card
+        document.getElementById('summary-dims').textContent =
+          data.height + ' cm • ' + data.waist + ' / ' + data.hips;
+
+        const profileTagEl = document.getElementById('summary-profile-tag');
+        if (appState.activePresetKey === 'custom') {
+          profileTagEl.textContent = 'מילוי עצמי';
+        } else if (PRESETS[appState.activePresetKey]) {
+          profileTagEl.textContent = PRESETS[appState.activePresetKey].label;
+        }
+
+        document.getElementById('sum-lbr-val').textContent = appState.ratios.lengthRatio.toFixed(3);
+        document.getElementById('sum-lbr-badge').textContent = lenEval.shortBadge;
+        document.getElementById('sum-whr-val').textContent = appState.ratios.curveRatio.toFixed(3);
+        document.getElementById('sum-whr-badge').textContent = curEval.shortBadge;
+        document.getElementById('sum-bhr-val').textContent = appState.ratios.balanceRatio.toFixed(3);
+        document.getElementById('sum-bhr-badge').textContent = balEval.shortBadge;
+
+        // Tailored 1-sentence archetype summary
+        let archetypeSentence = 'הפרופורציה שלך (' + lenEval.shortBadge + ', ' + curEval.shortBadge + ') נראית במיטבה עם קו מותן בגובה ' + goldenWaistCm + ' ס״מ מהרצפה ואיזון מכוון בין החלק העליון לתחתון.';
+        if (appState.ratios.lengthRatio < 0.455 && appState.ratios.balanceRatio > 1.03) {
+          archetypeSentence = 'הרמת קו המותן לגובה ' + goldenWaistCm + ' ס״מ (חיתוך הזהב), מפתח פתוח למעלה ומכנסיים ישרים או רחבים בגזרה גבוהה יאריכו את הרגליים ויאזנו את הכתפיים.';
+        }
+        document.getElementById('summary-archetype').textContent = archetypeSentence;
+
+        // Populate Tab 1: 3 Ratio Cards
+        document.getElementById('r1-value').textContent = appState.ratios.lengthRatio.toFixed(3);
+        document.getElementById('r1-class').textContent = lenEval.badge;
+        document.getElementById('r1-marker').style.left = computeMarkerPercent(appState.ratios.lengthRatio, 0.42, 0.50) + '%';
+        document.getElementById('r1-tip').textContent = lenEval.tip;
+
+        document.getElementById('r2-value').textContent = appState.ratios.curveRatio.toFixed(3);
+        document.getElementById('r2-class').textContent = curEval.badge;
+        document.getElementById('r2-marker').style.left = computeMarkerPercent(appState.ratios.curveRatio, 0.60, 0.90) + '%';
+        document.getElementById('r2-tip').textContent = curEval.tip;
+
+        document.getElementById('r3-value').textContent = appState.ratios.balanceRatio.toFixed(3);
+        document.getElementById('r3-class').textContent = balEval.badge;
+        document.getElementById('r3-marker').style.left = computeMarkerPercent(appState.ratios.balanceRatio, 0.80, 1.15) + '%';
+        document.getElementById('r3-tip').textContent = balEval.tip;
+
+        // Populate Tab 2: Simulator
+        renderSimulator();
+
+        // Populate Tab 3: Online Shopping
+        document.getElementById('shop-inseam-long').textContent = inseamLongMin + ' - ' + inseamLongMax + ' ס״מ';
+        document.getElementById('shop-inseam-ankle').textContent = inseamAnkleMin + ' - ' + inseamAnkleMax + ' ס״מ';
+        renderModelComparison();
+
+        // Build clean copy text
+        appState.copyText = [
+          '@yuval.dress.code | PROPORTION LAB',
+          'גובה: ' + data.height + ' ס״מ | רגל פנימית: ' + data.inseam + ' ס״מ | מותן: ' + data.waist + ' ס״מ | אגן: ' + data.hips + ' ס״מ | חזה/כתפיים: ' + data.bust + ' ס״מ',
+          'מדד אורך: ' + appState.ratios.lengthRatio.toFixed(3) + ' (' + lenEval.badge + ')',
+          'מדד קימור: ' + appState.ratios.curveRatio.toFixed(3) + ' (' + curEval.badge + ')',
+          'מדד איזון: ' + appState.ratios.balanceRatio.toFixed(3) + ' (' + balEval.badge + ')',
+          'קו מותן מומלץ (חיתוך הזהב): ' + goldenWaistCm + ' ס״מ מהרצפה',
+          'טווח Inseam לחיפוש: ' + inseamLongMin + '-' + inseamLongMax + ' ס״מ (ארוך) | ' + inseamAnkleMin + '-' + inseamAnkleMax + ' ס״מ (קרסול)'
+        ].join('\n');
+
+        if (!opts.keepTab) {
+          switchTab('ratios');
+        }
+        resultsWrapper.classList.remove('hidden');
+
+        if (opts.scrollToResults) {
+          setTimeout(function () {
+            resultsWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 60);
+        }
+      }
+
+      /**
+       * Clipboard Copy Handler using document.execCommand('copy') + Toast
+       */
+      let copyBtnTimeout = null;
+      copyResultsBtn.addEventListener('click', function () {
+        if (!appState.copyText) return;
+
+        const ta = document.createElement('textarea');
+        ta.value = appState.copyText;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          // Silently handled
+        }
+        document.body.removeChild(ta);
+
+        copyBtnLabel.textContent = 'הועתק ללוח ✓';
+        copyResultsBtn.classList.remove('bg-roseAccent');
+        copyResultsBtn.classList.add('bg-charcoal');
+        showToast('התוצאות הועתקו ללוח ✓');
+
+        if (copyBtnTimeout) clearTimeout(copyBtnTimeout);
+        copyBtnTimeout = setTimeout(function () {
+          copyBtnLabel.textContent = 'העתק תוצאות';
+          copyResultsBtn.classList.add('bg-roseAccent');
+          copyResultsBtn.classList.remove('bg-charcoal');
+        }, 2500);
+      });
+
+      /**
+       * Event Listeners: Form Submit & Live Self-Fill Input Handling
+       */
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const valid = validateFormInputs();
+        if (valid) {
+          appState.activePresetKey = 'custom';
+          calculateAndRender(valid, { savePersonal: true, scrollToResults: true });
+          showToast('הפרופורציות חושבו ונשמרו במכשיר');
+        }
+      });
+
+      Object.keys(fields).forEach(function (key) {
+        fields[key].addEventListener('input', function () {
+          setFieldError(key, '');
+
+          // Automatically switch active pill to 'מילוי עצמי' when user edits any input
+          if (appState.activePresetKey !== 'custom') {
+            appState.activePresetKey = 'custom';
+            syncActiveModeUI();
+          }
+
+          // If all 5 inputs form a valid set, save to localStorage and live-update all 3 tabs
+          const silentValid = parseInputsSilently();
+          if (silentValid) {
+            calculateAndRender(silentValid, {
+              savePersonal: true,
+              scrollToResults: false,
+              keepTab: true
+            });
+          }
+        });
+      });
+
+      /**
+       * Event Listeners: Preset Pills & Self-Fill Pill
+       */
+      presetPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          const presetKey = pill.getAttribute('data-preset');
+          clearAllErrors();
+
+          if (presetKey === 'custom') {
+            appState.activePresetKey = 'custom';
+            const saved = readPersonalStorage();
+
+            if (saved) {
+              fields.height.value = String(saved.height);
+              fields.inseam.value = String(saved.inseam);
+              fields.waist.value = String(saved.waist);
+              fields.hips.value = String(saved.hips);
+              fields.bust.value = String(saved.bust);
+              calculateAndRender(saved, { savePersonal: false, scrollToResults: false, keepTab: true });
+            } else {
+              fields.height.value = '';
+              fields.inseam.value = '';
+              fields.waist.value = '';
+              fields.hips.value = '';
+              fields.bust.value = '';
+              syncActiveModeUI();
+            }
+
+            fields.height.focus();
+            return;
+          }
+
+          const preset = PRESETS[presetKey];
+          if (!preset) return;
+
+          appState.activePresetKey = presetKey;
+          fields.height.value = String(preset.height);
+          fields.inseam.value = String(preset.inseam);
+          fields.waist.value = String(preset.waist);
+          fields.hips.value = String(preset.hips);
+          fields.bust.value = String(preset.bust);
+
+          // Never overwrite user's saved personal measurements when clicking demo presets
+          calculateAndRender(
+            {
+              height: preset.height,
+              inseam: preset.inseam,
+              waist: preset.waist,
+              hips: preset.hips,
+              bust: preset.bust
+            },
+            { savePersonal: false, scrollToResults: false, keepTab: true }
+          );
+        });
+      });
+
+      // Subtle 'נקה שדות' button in Self-Fill mode
+      clearFieldsBtn.addEventListener('click', function () {
+        clearAllErrors();
+        clearPersonalStorage();
+        appState.activePresetKey = 'custom';
+        fields.height.value = '';
+        fields.inseam.value = '';
+        fields.waist.value = '';
+        fields.hips.value = '';
+        fields.bust.value = '';
+        syncActiveModeUI();
+        fields.height.focus();
+        showToast('השדות נוקו למילוי חדש');
+      });
+
+      // Tab Navigation Clicks
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      // Simulator Mode Controls
+      simBtnGolden.addEventListener('click', function () {
+        appState.simMode = 'golden';
+        appState.symmetricCompare = false;
+        renderSimulator();
+      });
+
+      simBtnPersonal.addEventListener('click', function () {
+        appState.simMode = 'personal';
+        appState.symmetricCompare = false;
+        renderSimulator();
+      });
+
+      simBtnSymmetric.addEventListener('click', function () {
+        appState.symmetricCompare = !appState.symmetricCompare;
+        renderSimulator();
+      });
+
+      // Online Shopping Model Comparison
+      compareModelBtn.addEventListener('click', renderModelComparison);
+      [modelHeightEl, modelWaistEl, modelHipsEl].forEach(function (el) {
+        el.addEventListener('input', renderModelComparison);
+      });
+
+      // Initial Page Load: Initialize with 'מותן צרה ורגליים ארוכות' so the tool is immediately engaging
+      (function init() {
+        const defaultPreset = PRESETS.narrowWaistLongLegs;
+        appState.activePresetKey = 'narrowWaistLongLegs';
+
+        fields.height.value = String(defaultPreset.height);
+        fields.inseam.value = String(defaultPreset.inseam);
+        fields.waist.value = String(defaultPreset.waist);
+        fields.hips.value = String(defaultPreset.hips);
+        fields.bust.value = String(defaultPreset.bust);
+
+        calculateAndRender(
+          {
+            height: defaultPreset.height,
+            inseam: defaultPreset.inseam,
+            waist: defaultPreset.waist,
+            hips: defaultPreset.hips,
+            bust: defaultPreset.bust
+          },
+          { savePersonal: false, scrollToResults: false }
+        );
+      })();
+    })();
+  </script>
+</body>
+</html>
